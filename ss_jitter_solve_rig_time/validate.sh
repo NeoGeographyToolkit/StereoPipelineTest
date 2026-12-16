@@ -29,7 +29,7 @@ if [ "$ans" != "0" ]; then
   exit 1
 fi
 
-if [ "$(wc -l < run/offrig.txt)" != "1" ] ||
+if [ "$(grep -c . run/offrig.txt)" != "1" ] ||
    ! grep -q "strip-aft-2.tif without the rig" run/offrig.txt; then
   echo "ERROR: Expecting only strip-aft-2 to be solved without the rig."
   echo Validation failed
