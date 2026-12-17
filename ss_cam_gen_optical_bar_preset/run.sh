@@ -9,7 +9,12 @@ mkdir -p run
 # compensation), and the KH-4A preset as the forward camera (motion compensation
 # with a negative sign, no velocity). The KH-9 preset must be refused, as its focal
 # length is not that of the sample.
-sed 's/^scan_dir = left$/scan_dir = left\nvelocity = 0 0 0/' \
+# Velocity-model template, as in the KH-9 doc: no speed, tilt, or motion
+# compensation from the older model.
+sed -e 's/^speed = .*/speed = 0/'                                           \
+    -e 's/^forward_tilt = .*/forward_tilt = 0/'                             \
+    -e 's/^motion_compensation_factor = .*/motion_compensation_factor = 0/' \
+    -e 's/^scan_dir = left$/scan_dir = left\nvelocity = 0 0 0/'             \
   ../data/DS1105-2248DA079_optical_bar.tsai > run/sample.tsai
 
 ll_vals='99.55 31.266 101.866 31.55 101.916 31.416 99.55 31.133'
