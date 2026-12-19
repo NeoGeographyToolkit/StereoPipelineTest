@@ -22,13 +22,15 @@ cmp_stats.sh $file $gold
 gdalinfo -stats $file | grep -v Files | grep -v -i $file > run/run.txt
 gdalinfo -stats $gold | grep -v Files | grep -v -i $gold > gold/run.txt
 
-diff=$(diff run/run.txt gold/run.txt)
+# The statistics differ in the last digits across builds, so compare the
+# numbers with a tolerance.
+max_err.pl run/run.txt gold/run.txt # print the error
+ans=$(max_err.pl run/run.txt gold/run.txt 1e-9) # 1 if the error is below tol
 cat run/run.txt
 
 rm -f run/run.txt gold/run.txt
 
-echo diff is $diff
-if [ "$diff" != "" ]; then
+if [ "$ans" != "1" ]; then
     echo Validation failed
     exit 1
 fi
