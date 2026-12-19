@@ -34,8 +34,9 @@ MAIN:{
   if (scalar(@val1) != scalar(@val2)) {
 
     if ($tol > 0) {
-      # The comparison with tolerance failed
-      my $ans = 1;
+      # The files are not 1-to-1, so the comparison with tolerance failed
+      print STDERR "Error: Files $file1 and $file2 do not have the same number of rows.\n";
+      my $ans = 0;
       print "$ans\n";
       exit(0);
     }
@@ -73,8 +74,10 @@ MAIN:{
     if ($len1 != $len2) {
 
       if ($tol > 0) {
-        # The comparison with tolerance failed
-        my $ans = 1;
+        # The files are not 1-to-1, so the comparison with tolerance failed
+        print STDERR "Error: Row " . ($row_num + 1) . " does not have the same number "
+           . "of elements in $file1 and $file2 ($len1 vs $len2).\n";
+        my $ans = 0;
         print "$ans\n";
         exit(0);
       }
