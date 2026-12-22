@@ -19,7 +19,7 @@ for mode in parabola_curvature cramer_rao peak_ratio snr; do
     run/m_${mode} \
     --coarse 60 --fine 60 \
     --xsearch 80 --ysearch 80 \
-    --subpixel-mode 1 \
+    --subpixel-mode 20 \
     --metric ${mode} \
     --save-match-file \
     --matches-as-txt \
