@@ -19,6 +19,9 @@ if [ -z "$bathy_py" ]; then
     echo "ERROR: could not find the bathy conda env python." 1>&2
     exit 1
 fi
+# Set PROJ_DATA as conda activate would, since the env python is called
+# directly. Some PROJ builds otherwise cannot find proj.db.
+export PROJ_DATA=$(dirname $bathy_py)/../share/proj
 
 # Generate a tiny self-contained test case: a smooth DEM, and control points
 # whose heights equal the DEM plus a known smooth bias field. dem_detrend must
