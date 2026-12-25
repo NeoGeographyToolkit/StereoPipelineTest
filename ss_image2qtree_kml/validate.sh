@@ -1,35 +1,42 @@
 #!/bin/bash
 source ../bin/setup_env.sh
 
-# Check that the top-level KML file exists
-kml=run/kml_out/kml_out.kml
-gold_kml=gold/kml_out/kml_out.kml
+for dir in kml_out kml_u8; do
 
-if [ ! -e "$kml" ]; then
-    echo "ERROR: File $kml does not exist."
+  # The same tile tree as the gold
+  run_files=$(cd run/$dir 2>/dev/null && find . -type f | sort)
+  gold_files=$(cd gold/$dir 2>/dev/null && find . -type f | sort)
+  if [ "$run_files" == "" ] || [ "$run_files" != "$gold_files" ]; then
+    echo "Validation failed: the files in run/$dir and gold/$dir differ"
     exit 1
-fi
+  fi
 
-if [ ! -e "$gold_kml" ]; then
-    echo "ERROR: File $gold_kml does not exist."
-    exit 1
-fi
+  # The kml files must agree exactly, and the tiles must have the same stats
+  for file in $run_files; do
+    run_file=run/$dir/$file
+    gold_file=gold/$dir/$file
+    if [[ $file == *.kml ]]; then
+      diff=$(diff $run_file $gold_file)
+    else
+      diff=$(diff <(gdalinfo -stats $run_file | grep STATISTICS_) \
+                  <(gdalinfo -stats $gold_file | grep STATISTICS_))
+    fi
+    echo "diff $run_file $gold_file: $diff"
+    if [ "$diff" != "" ]; then
+      echo "Validation failed"
+      exit 1
+    fi
+  done
 
-# Compare the top-level KML file
-diff=$(diff "$kml" "$gold_kml")
-echo "KML diff: $diff"
-if [ "$diff" != "" ]; then
-    echo "Validation failed: KML files differ"
+  # The top tile must not be black
+  max=$(gdalinfo -stats run/$dir/$dir.png | grep STATISTICS_MAXIMUM | head -n 1 | \
+    cut -d= -f2)
+  echo "Max of band 1 of the top tile in $dir: $max"
+  if [ "$(echo "$max < 50" | bc)" == "1" ]; then
+    echo "Validation failed: the top tile in $dir is nearly black"
     exit 1
-fi
-
-# Check expected number of output files
-run_count=$(find run/kml_out -type f | wc -l | tr -d ' ')
-echo "Run file count: $run_count"
-if [ "$run_count" -lt 2 ]; then
-    echo "Validation failed: too few output files"
-    exit 1
-fi
+  fi
+done
 
 echo Validation succeeded
 exit 0
