@@ -20,7 +20,7 @@ bundle_adjust                              \
 echo "1.005  0       0     200"  > run/transform.txt
 echo "0      1.005   0     300" >> run/transform.txt
 echo "0      0       1.005 400" >> run/transform.txt
-echo "0      0       0       0" >> run/transform.txt
+echo "0      0       0       1" >> run/transform.txt
 
 # Testing reading adjustments and applying a transform on top
 bundle_adjust                              \

@@ -9,7 +9,7 @@ mkdir -p run
 echo "1 0 0 2" > run/transform.txt
 echo "0 1 0 0" >> run/transform.txt
 echo "0 0 1 0" >> run/transform.txt
-echo "0 0 0 0" >> run/transform.txt
+echo "0 0 0 1" >> run/transform.txt
 
 # Test applying a camera position constraint
 rm -fv run/uncertainty.txt
